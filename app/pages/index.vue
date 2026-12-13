@@ -12,17 +12,18 @@ import {
 const { app: { baseURL } } = useRuntimeConfig()
 const base = baseURL.endsWith('/') ? baseURL.slice(0, -1) : baseURL
 
+const HOME_TITLE = 'Автоподбор 62 в Рязани, ул. Грибоедова, 8Б — проверка и выкуп авто'
 const HOME_OG_IMAGE = `${SITE_URL}/images/bg.webp`
 
 useHead({
-  title: 'Автоподбор 62 в Рязани, ул. Грибоедова, 8Б — подбор, проверка, выкуп авто',
+  title: HOME_TITLE,
   meta: [
     {
       name: 'description',
       content: 'Автоподбор 62 — Рязань, ул. Грибоедова, 8Б. Подбор авто под ключ, проверка перед покупкой за 4 000 ₽, выкуп, учёт в ГИБДД, импорт из Кореи, Китая и Японии.',
     },
     { property: 'og:url', content: `${SITE_URL}/` },
-    { property: 'og:title', content: 'Автоподбор 62 в Рязани, ул. Грибоедова, 8Б — подбор, проверка, выкуп авто' },
+    { property: 'og:title', content: HOME_TITLE },
     {
       property: 'og:description',
       content: 'Услуги полного цикла по автоподбору в Рязани: подбор под ключ, проверка перед покупкой, выкуп, регистрация в ГИБДД, импорт. Гарантия юридической чистоты.',

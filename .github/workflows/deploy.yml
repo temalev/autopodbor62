@@ -9,6 +9,8 @@ on:
 permissions:
   contents: write
 
+concurrency: autopodbor62-pages
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -37,10 +39,17 @@ jobs:
           NUXT_PUBLIC_FORMSPREE_ENDPOINT: https://formspree.io/f/mqenzran
         run: npm run generate
 
+      - name: Save previous sitemap for IndexNow
+        run: git show origin/gh-pages:sitemap.xml > "$RUNNER_TEMP/previous-sitemap.xml"
+
       - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: .output/public
           cname: автоподбор62.рф
+
+      - name: Notify IndexNow after publication
+        timeout-minutes: 8
+        run: python3 scripts/indexnow.py "$RUNNER_TEMP/previous-sitemap.xml"
 
