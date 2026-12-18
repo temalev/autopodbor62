@@ -1,15 +1,68 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import {
+  SITE_ADDRESS,
+  SITE_HOURS,
+  SITE_PHONE_DISPLAY,
+  SITE_PHONE_HREF,
+  SITE_TELEGRAM_HANDLE,
+  SITE_TELEGRAM_URL,
+} from '../utils/site'
+
+const mapLoaded = ref(false)
+const YANDEX_MAP_IFRAME_SRC =
+  'https://yandex.ru/map-widget/v1/?ll=39.765055%2C54.627751&mode=search&oid=204442224583&ol=biz&sll=39.756816%2C54.627749&source=serp_navig&text=%D0%B0%D0%B2%D1%82%D0%BE%D0%BF%D0%BE%D0%B4%D0%B1%D0%BE%D1%8062&z=15'
+</script>
+
 <template>
   <footer class="footer">
     <div class="footer__map">
       <iframe
-        src="https://yandex.ru/map-widget/v1/?ll=39.765055%2C54.627751&mode=search&oid=204442224583&ol=biz&sll=39.756816%2C54.627749&source=serp_navig&text=%D0%B0%D0%B2%D1%82%D0%BE%D0%BF%D0%BE%D0%B4%D0%B1%D0%BE%D1%8062&z=15"
+        v-if="mapLoaded"
+        :src="YANDEX_MAP_IFRAME_SRC"
         width="100%"
         height="360"
         frameborder="0"
         allowfullscreen
-        title="Autopodbor_62 на карте"
-        loading="lazy"
+        title="Автоподбор 62 на карте — Рязань, ул. Грибоедова, 8Б"
       />
+      <div v-else class="footer__map-placeholder">
+        <div class="footer__map-card">
+          <span class="footer__map-pin" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+            </svg>
+          </span>
+          <p class="footer__map-address">{{ SITE_ADDRESS }}</p>
+          <p class="footer__map-meta">{{ SITE_HOURS }} · ост. «Мясокомбинат»</p>
+          <button
+            type="button"
+            class="footer__map-btn"
+            @click="mapLoaded = true"
+          >
+            Показать интерактивную карту
+          </button>
+          <div class="footer__map-links">
+            <a
+              href="https://yandex.ru/maps/org/autopodbor_62/204442224583/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer__map-link"
+            >
+              Яндекс.Карты
+            </a>
+            <span class="footer__map-sep" aria-hidden="true">·</span>
+            <a
+              href="https://2gis.ru/ryazan/firm/70000001064031748"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer__map-link"
+            >
+              2ГИС
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="footer__body">
@@ -19,7 +72,7 @@
           <p class="footer__logo">Автоподбор 62</p>
           <p class="footer__slogan">Покупка и продажа автомобиля без риска и потери времени</p>
           <div class="footer__social">
-            <a href="https://t.me/Autopodbor62" target="_blank" rel="noopener noreferrer" class="footer__social-link" aria-label="Telegram">
+            <a :href="SITE_TELEGRAM_URL" target="_blank" rel="noopener noreferrer" class="footer__social-link" aria-label="Telegram">
               <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true">
                 <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
               </svg>
@@ -70,7 +123,7 @@
               </li>
               <li class="footer__contacts-item">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-                <a href="https://t.me/Autopodbor62" target="_blank" rel="noopener noreferrer me" class="footer__contacts-link">@Autopodbor62</a>
+                <a :href="SITE_TELEGRAM_URL" target="_blank" rel="noopener noreferrer me" class="footer__contacts-link">{{ SITE_TELEGRAM_HANDLE }}</a>
               </li>
               <li class="footer__contacts-item">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
@@ -124,6 +177,142 @@
         height: 260px;
       }
     }
+  }
+
+  &__map-placeholder {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 360px;
+    padding: 24px;
+    line-height: 1.4;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(249, 115, 22, 0.14) 0%, rgba(17, 17, 17, 0) 55%),
+      linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      #161616;
+    background-size: auto, 44px 44px, 44px 44px, auto;
+    background-position: center;
+
+    @media (max-width: 720px) {
+      height: 260px;
+      padding: 18px;
+    }
+  }
+
+  &__map-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 420px;
+    width: 100%;
+    padding: 24px 28px;
+    border-radius: 16px;
+    background: rgba(17, 17, 17, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+
+    @media (max-width: 720px) {
+      padding: 18px 20px;
+    }
+  }
+
+  &__map-pin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 12px;
+    border-radius: 14px;
+    background: rgba(249, 115, 22, 0.14);
+    border: 1px solid rgba(249, 115, 22, 0.35);
+    color: var(--color-accent);
+
+    @media (max-width: 720px) {
+      width: 40px;
+      height: 40px;
+      margin-bottom: 10px;
+    }
+  }
+
+  &__map-address {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+
+    @media (max-width: 720px) {
+      font-size: 16px;
+    }
+  }
+
+  &__map-meta {
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.6);
+    margin: 0 0 18px;
+
+    @media (max-width: 720px) {
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+  }
+
+  &__map-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 10px;
+    background: var(--color-accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(249, 115, 22, 0.35);
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      background: var(--color-accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(249, 115, 22, 0.45);
+    }
+
+    @media (max-width: 720px) {
+      width: 100%;
+    }
+  }
+
+  &__map-links {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  &__map-link {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.68);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    transition: color 0.2s ease, border-color 0.2s ease;
+
+    &:hover {
+      color: var(--color-accent);
+      border-color: var(--color-accent);
+    }
+  }
+
+  &__map-sep {
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 13px;
   }
 
   &__body {

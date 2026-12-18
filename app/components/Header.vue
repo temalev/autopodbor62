@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { ElDrawer } from 'element-plus'
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import {
   SITE_PHONE_DISPLAY,
   SITE_PHONE_HREF,
@@ -37,10 +36,21 @@ const onDocumentClick = (event: MouseEvent) => {
 }
 
 const onKeydown = (event: KeyboardEvent) => {
-  if (event.key !== 'Escape' || !dropdownOpen.value) return
-  closeDropdown()
-  dropdownTrigger.value?.focus()
+  if (event.key !== 'Escape') return
+  if (drawerVisible.value) {
+    closeDrawer()
+    return
+  }
+  if (dropdownOpen.value) {
+    closeDropdown()
+    dropdownTrigger.value?.focus()
+  }
 }
+
+watch(drawerVisible, (open) => {
+  if (typeof document === 'undefined') return
+  document.body.style.overflow = open ? 'hidden' : ''
+})
 
 onMounted(() => {
   document.addEventListener('click', onDocumentClick)
@@ -50,6 +60,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener('click', onDocumentClick)
   document.removeEventListener('keydown', onKeydown)
+  document.body.style.overflow = ''
 })
 
 const toggleDrawer = () => {
@@ -216,84 +227,100 @@ const services = [
     </div>
 
     <!-- Выдвижное меню -->
-    <ClientOnly>
-      <ElDrawer
-        v-model="drawerVisible"
-        title="Меню"
-        direction="rtl"
-        size="300px"
-        :with-header="true"
-        :append-to-body="true"
-        :modal="true"
-        class="header__drawer"
-      >
-        <nav class="header__nav--mobile">
-          <NuxtLink to="/" class="header__link--mobile" @click="closeDrawer">
-            Главная
-          </NuxtLink>
-          <NuxtLink to="/o-nas" class="header__link--mobile" @click="closeDrawer">
-            О нас
-          </NuxtLink>
-          <div class="header__mobile-services">
-            <button
-              type="button"
-              class="header__mobile-services-toggle"
-              :class="{ 'is-open': mobileServicesOpen }"
-              :aria-expanded="mobileServicesOpen"
-              @click="mobileServicesOpen = !mobileServicesOpen"
-            >
-              Услуги
-              <svg class="header__mobile-services-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
-            <Transition name="accordion">
-              <div v-show="mobileServicesOpen" class="header__mobile-services-list">
-                <NuxtLink
-                  v-for="service in services"
-                  :key="service.to"
-                  :to="service.to"
-                  class="header__link--mobile header__link--sub"
+    <Teleport to="body">
+      <Transition name="header-drawer">
+        <div v-if="drawerVisible" class="header-drawer">
+          <div class="header-drawer__backdrop" @click="closeDrawer" />
+          <div
+            class="header-drawer__panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Меню"
+          >
+            <div class="header-drawer__header">
+              <span class="header-drawer__title">Меню</span>
+              <button
+                type="button"
+                class="header-drawer__close"
+                aria-label="Закрыть меню"
+                @click="closeDrawer"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div class="header-drawer__body">
+              <nav class="header__nav--mobile">
+                <NuxtLink to="/" class="header__link--mobile" @click="closeDrawer">
+                  Главная
+                </NuxtLink>
+                <NuxtLink to="/o-nas" class="header__link--mobile" @click="closeDrawer">
+                  О нас
+                </NuxtLink>
+                <div class="header__mobile-services">
+                  <button
+                    type="button"
+                    class="header__mobile-services-toggle"
+                    :class="{ 'is-open': mobileServicesOpen }"
+                    :aria-expanded="mobileServicesOpen"
+                    @click="mobileServicesOpen = !mobileServicesOpen"
+                  >
+                    Услуги
+                    <svg class="header__mobile-services-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <Transition name="accordion">
+                    <div v-show="mobileServicesOpen" class="header__mobile-services-list">
+                      <NuxtLink
+                        v-for="service in services"
+                        :key="service.to"
+                        :to="service.to"
+                        class="header__link--mobile header__link--sub"
+                        @click="closeDrawer"
+                      >
+                        <span class="header__mobile-sub-icon" aria-hidden="true">
+                          <ServiceIcon :name="service.icon" :size="18" />
+                        </span>
+                        {{ service.label }}
+                      </NuxtLink>
+                    </div>
+                  </Transition>
+                </div>
+                <NuxtLink to="/kejsy" class="header__link--mobile" @click="closeDrawer">
+                  Кейсы
+                </NuxtLink>
+                <NuxtLink to="/dkp" class="header__link--mobile" @click="closeDrawer">
+                  ДКП онлайн
+                </NuxtLink>
+              </nav>
+
+              <div class="header__drawer-contacts">
+                <a :href="SITE_PHONE_HREF" class="header__drawer-phone" @click="closeDrawer">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.5 11.5 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.5 11.5 0 0 0 .57 3.6 1 1 0 0 1-.25 1.02l-2.2 2.17z" />
+                  </svg>
+                  <span>{{ SITE_PHONE_DISPLAY }}</span>
+                </a>
+                <a
+                  :href="SITE_TELEGRAM_URL"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="header__drawer-tg"
                   @click="closeDrawer"
                 >
-                  <span class="header__mobile-sub-icon" aria-hidden="true">
-                    <ServiceIcon :name="service.icon" :size="18" />
-                  </span>
-                  {{ service.label }}
-                </NuxtLink>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+                  </svg>
+                  <span>Написать в Telegram ({{ SITE_TELEGRAM_HANDLE }})</span>
+                </a>
               </div>
-            </Transition>
+            </div>
           </div>
-          <NuxtLink to="/kejsy" class="header__link--mobile" @click="closeDrawer">
-            Кейсы
-          </NuxtLink>
-          <NuxtLink to="/dkp" class="header__link--mobile" @click="closeDrawer">
-            ДКП онлайн
-          </NuxtLink>
-        </nav>
-
-        <div class="header__drawer-contacts">
-          <a :href="SITE_PHONE_HREF" class="header__drawer-phone" @click="closeDrawer">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.5 11.5 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.5 11.5 0 0 0 .57 3.6 1 1 0 0 1-.25 1.02l-2.2 2.17z" />
-            </svg>
-            <span>{{ SITE_PHONE_DISPLAY }}</span>
-          </a>
-          <a
-            :href="SITE_TELEGRAM_URL"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="header__drawer-tg"
-            @click="closeDrawer"
-          >
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
-            </svg>
-            <span>Написать в Telegram ({{ SITE_TELEGRAM_HANDLE }})</span>
-          </a>
         </div>
-      </ElDrawer>
-    </ClientOnly>
+      </Transition>
+    </Teleport>
   </header>
 </template>
 
@@ -924,30 +951,110 @@ const services = [
   border-radius: 2px;
   transition: all 0.3s;
 }
+</style>
 
-.header__drawer {
-  :deep(.el-drawer) {
-    z-index: 10000;
-  }
+<style lang="scss">
+.header-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+}
 
-  :deep(.el-overlay) {
-    z-index: 9999;
-  }
+.header-drawer__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9999;
+}
 
-  :deep(.el-drawer__header) {
-    margin-bottom: 16px;
-    padding: 24px;
-    border-bottom: 1px solid #e8e6e3;
-  }
+.header-drawer__panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(300px, 85vw);
+  background: #fff;
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  z-index: 10000;
+}
 
-  :deep(.el-drawer__title) {
-    font-size: 22px;
-    font-weight: 600;
+.header-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e8e6e3;
+  flex-shrink: 0;
+}
+
+.header-drawer__title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1d23;
+}
+
+.header-drawer__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #555;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+
+  &:hover {
+    background: #f3f3f3;
     color: #1a1d23;
   }
+}
 
-  :deep(.el-drawer__body) {
-    padding: 0;
+.header-drawer__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.header-drawer-enter-active,
+.header-drawer-leave-active {
+  transition: opacity 0.22s ease;
+
+  .header-drawer__panel {
+    transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.header-drawer-enter-from,
+.header-drawer-leave-to {
+  opacity: 0;
+
+  .header-drawer__panel {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-drawer-enter-active,
+  .header-drawer-leave-active {
+    transition: opacity 0.12s ease;
+
+    .header-drawer__panel {
+      transition: none;
+    }
+  }
+
+  .header-drawer-enter-from,
+  .header-drawer-leave-to {
+    .header-drawer__panel {
+      transform: none;
+    }
   }
 }
 </style>

@@ -50,6 +50,9 @@ const PAGES = [
   { loc: '/proverka-kuzova/', file: 'app/pages/proverka-kuzova.vue', priority: 0.8, changefreq: 'monthly' },
   { loc: '/vykup/', file: 'app/pages/vykup.vue', priority: 0.9, changefreq: 'monthly' },
   { loc: '/import/', file: 'app/pages/import/index.vue', priority: 0.9, changefreq: 'monthly' },
+  { loc: '/import/koreya/', file: 'app/pages/import/koreya.vue', priority: 0.8, changefreq: 'monthly' },
+  { loc: '/import/kitaj/', file: 'app/pages/import/kitaj.vue', priority: 0.8, changefreq: 'monthly' },
+  { loc: '/import/yaponiya/', file: 'app/pages/import/yaponiya.vue', priority: 0.8, changefreq: 'monthly' },
   { loc: '/import/kalkulyator/', file: 'app/pages/import/kalkulyator.vue', priority: 0.7, changefreq: 'monthly' },
   { loc: '/registraciya-gibdd/', file: 'app/pages/registraciya-gibdd/index.vue', priority: 0.8, changefreq: 'monthly' },
   { loc: '/registraciya-gibdd/transportnyy-nalog/', file: 'app/pages/registraciya-gibdd/transportnyy-nalog.vue', priority: 0.7, changefreq: 'monthly' },
@@ -144,13 +147,6 @@ export default defineNuxtConfig({
   css: [
     resolve(__dirname, 'assets/styles/fonts.scss'),
     resolve(__dirname, 'assets/styles/main.scss'),
-    // Element Plus: вместо полного index.css (~344 КБ) подключаем только нужные компоненты.
-    'element-plus/theme-chalk/base.css',
-    'element-plus/theme-chalk/el-collapse.css',
-    'element-plus/theme-chalk/el-collapse-item.css',
-    'element-plus/theme-chalk/el-collapse-transition.css',
-    'element-plus/theme-chalk/el-drawer.css',
-    'element-plus/theme-chalk/el-overlay.css',
   ],
   app: {
     baseURL: '/',
@@ -233,12 +229,6 @@ export default defineNuxtConfig({
         const to = REDIRECTS[route.route] ?? REDIRECTS[route.route.replace(/\/$/, '')]
         if (to && route.fileName?.endsWith('.html')) route.contents = redirectHtml(to)
       },
-    },
-  },
-  // Оптимизация для Element Plus
-  vite: {
-    optimizeDeps: {
-      include: ['element-plus'],
     },
   },
 })

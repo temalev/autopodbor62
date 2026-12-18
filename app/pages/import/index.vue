@@ -213,6 +213,33 @@ const steps = [
       </div>
     </section>
 
+    <section class="import-page__section import-page__section--alt">
+      <div class="import-page__container import-page__container--wide">
+        <h2 class="import-page__h2">Выберите направление импорта</h2>
+        <p class="import-page__intro">У каждой страны свои площадки, сроки, правила экспорта и выгодные модели. Выберите направление — там подробный разбор этапов, популярных машин и ответы на частые вопросы.</p>
+        <div class="import-page__countries">
+          <NuxtLink to="/import/koreya" class="import-page__country-card">
+            <span class="import-page__country-meta">5–7 недель · Левый руль</span>
+            <h3 class="import-page__country-title">Авто из Кореи</h3>
+            <p class="import-page__country-text">Подбор на Encar и KB ChaChaCha, проверка по базе CarHistory: Hyundai, Kia, Genesis, BMW, Audi и VW.</p>
+            <span class="import-page__country-more">Подробнее →</span>
+          </NuxtLink>
+          <NuxtLink to="/import/kitaj" class="import-page__country-card">
+            <span class="import-page__country-meta">6–9 недель · Левый руль</span>
+            <h3 class="import-page__country-title">Авто из Китая</h3>
+            <p class="import-page__country-text">Новые и 1–3-летки с Che168, Dongchedi и у дилеров: VW, Audi, Toyota, Geely, Changan и LiXiang.</p>
+            <span class="import-page__country-more">Подробнее →</span>
+          </NuxtLink>
+          <NuxtLink to="/import/yaponiya" class="import-page__country-card">
+            <span class="import-page__country-meta">6–9 недель · Аукционы</span>
+            <h3 class="import-page__country-title">Авто из Японии</h3>
+            <p class="import-page__country-text">Аукционы USS, TAA, JU и HAA с расшифровкой аукционного листа: Toyota, Honda, Subaru, Mazda и Suzuki.</p>
+            <span class="import-page__country-more">Подробнее →</span>
+          </NuxtLink>
+        </div>
+      </div>
+    </section>
+
     <section class="import-page__section import-page__section--gallery">
       <div class="import-page__container import-page__container--wide">
         <h2 class="import-page__h2">Наши автомобили из Кореи, Китая и Японии</h2>
@@ -336,6 +363,69 @@ const steps = [
 </template>
 
 <style scoped lang="scss">
+.import-page__countries {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.import-page__country-card {
+  display: flex;
+  flex-direction: column;
+  padding: 26px 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+
+    .import-page__country-more {
+      color: var(--color-accent-hover);
+    }
+  }
+}
+
+.import-page__country-meta {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-accent-dark);
+  margin-bottom: 10px;
+}
+
+.import-page__country-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--color-dark);
+  margin: 0 0 10px;
+}
+
+.import-page__country-text {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  margin: 0 0 18px;
+  flex: 1;
+}
+
+.import-page__country-more {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--color-accent);
+  transition: color 0.2s ease;
+}
+
 .import-page__calc-link {
   max-width: 68ch;
   margin: 24px auto 0;

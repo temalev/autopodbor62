@@ -3,7 +3,7 @@
  * Используются в useHead() на страницах, чтобы выдать поисковикам структурированные данные.
  */
 
-import { SITE_PHONE_RAW } from './site'
+import { SITE_PHONE_RAW, SITE_TELEGRAM_URL } from './site'
 
 /** Базовый URL сайта (для абсолютных ссылок в JSON-LD) */
 export const SITE_URL = 'https://xn--62-6kceem3eacgpr.xn--p1ai'
@@ -25,12 +25,16 @@ export function localBusinessJsonLd() {
     '@type': ['LocalBusiness', 'AutomotiveBusiness'],
     '@id': `${SITE_URL}/#organization`,
     name: ORG_NAME,
-    alternateName: 'Autopodbor 62',
+    alternateName: ['Autopodbor 62', 'Autopodbor_62', 'автоподбор62.рф'],
+    foundingDate: '2014',
     description:
       'Профессиональный автоподбор и проверка автомобилей в Рязани. Подбор под ключ, разовая проверка, выкуп и продажа, регистрация в ГИБДД, импорт из Кореи, Китая и Японии.',
     url: SITE_URL,
     logo: `${SITE_URL}/images/logo.png`,
-    image: `${SITE_URL}/images/logo.png`,
+    image: [
+      `${SITE_URL}/images/office.webp`,
+      `${SITE_URL}/images/logo.png`,
+    ],
     telephone: `+${SITE_PHONE_RAW}`,
     email: 'info@autopodbor62.ru',
     priceRange: '₽₽',
@@ -74,10 +78,81 @@ export function localBusinessJsonLd() {
       },
     ],
     sameAs: [
-      'https://t.me/Autopodbor62',
+      SITE_TELEGRAM_URL,
       'https://www.avito.ru/brands/i17034625',
       'https://yandex.ru/maps/org/autopodbor_62/204442224583/',
+      'https://2gis.ru/ryazan/firm/70000001064031748',
     ],
+    knowsAbout: [
+      'Автоподбор в Рязани',
+      'Выездная диагностика автомобиля перед покупкой',
+      'Эндоскопия двигателя',
+      'Замер ЛКП толщиномером',
+      'Импорт автомобилей из Кореи, Китая и Японии',
+      'Растаможка автомобилей в РФ',
+      'Регистрация автомобиля в ГИБДД',
+      'Выкуп автомобилей в Рязани',
+    ],
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'Услуги Автоподбор 62 в Рязани',
+      itemListElement: [
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Подбор автомобиля под ключ',
+            url: `${SITE_URL}/podbor/`,
+          },
+        },
+        {
+          '@type': 'Offer',
+          price: 4000,
+          priceCurrency: 'RUB',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Выездная диагностика и проверка автомобиля перед покупкой',
+            url: `${SITE_URL}/proverka/`,
+          },
+        },
+        {
+          '@type': 'Offer',
+          price: 150000,
+          priceCurrency: 'RUB',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Импорт автомобиля из Кореи, Китая и Японии под ключ',
+            url: `${SITE_URL}/import/`,
+          },
+        },
+        {
+          '@type': 'Offer',
+          price: 4000,
+          priceCurrency: 'RUB',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Регистрация автомобиля в ГИБДД',
+            url: `${SITE_URL}/registraciya-gibdd/`,
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Выкуп и комиссионная продажа автомобиля',
+            url: `${SITE_URL}/vykup/`,
+          },
+        },
+        {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: 'Приёмка автомобиля после кузовного ремонта',
+            url: `${SITE_URL}/proverka-kuzova/`,
+          },
+        },
+      ],
+    },
     // Агрегат по отзывам с Авито — это тот же источник, из которого взяты
     // карточки отзывов в HTML главной страницы (массив `reviews` в index.vue),
     // поэтому разметка описывает именно то, что видно на странице.
@@ -290,6 +365,45 @@ export function faqPageJsonLd(items: FaqItem[]) {
       acceptedAnswer: {
         '@type': 'Answer',
         text: item.answer,
+      },
+    })),
+  }
+}
+
+/**
+ * Review — отзывы клиентов, реально отображаемые в HTML страницы.
+ * Связываются с организацией через `itemReviewed.@id`.
+ */
+export interface ReviewJsonLdItem {
+  author: string
+  datePublished: string
+  reviewBody: string
+  ratingValue: number
+}
+
+export function reviewsJsonLd(items: ReviewJsonLdItem[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': items.map((item) => ({
+      '@type': 'Review',
+      itemReviewed: {
+        '@id': `${SITE_URL}/#organization`,
+      },
+      author: {
+        '@type': 'Person',
+        name: item.author,
+      },
+      datePublished: item.datePublished,
+      reviewBody: item.reviewBody,
+      reviewRating: {
+        '@type': 'Rating',
+        ratingValue: String(item.ratingValue),
+        bestRating: '5',
+        worstRating: '1',
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Авито',
       },
     })),
   }

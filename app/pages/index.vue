@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ElCollapse, ElCollapseItem } from 'element-plus'
 import { sendLead } from '../utils/lead'
 import {
   SITE_URL,
   breadcrumbJsonLd,
   faqPageJsonLd,
   jsonLdScript,
+  reviewsJsonLd,
   serviceJsonLd,
 } from '../utils/schema'
 
@@ -451,6 +451,46 @@ const reviews: Review[] = [
     },
   },
 ]
+
+const RU_MONTHS: Record<string, string> = {
+  января: '01',
+  февраля: '02',
+  марта: '03',
+  апреля: '04',
+  мая: '05',
+  июня: '06',
+  июля: '07',
+  августа: '08',
+  сентября: '09',
+  октября: '10',
+  ноября: '11',
+  декабря: '12',
+}
+
+function ruDateToIso(value: string): string {
+  const parts = value.trim().split(/\s+/)
+  if (parts.length !== 3) return value
+  const [day = '', month = '', year = ''] = parts
+  const mm = RU_MONTHS[month.toLowerCase()]
+  if (!mm) return value
+  return `${year}-${mm}-${day.padStart(2, '0')}`
+}
+
+useHead({
+  script: [
+    jsonLdScript(
+      reviewsJsonLd(
+        reviews.map((review) => ({
+          author: review.title,
+          datePublished: ruDateToIso(review.rated),
+          reviewBody: review.textSections.map((s) => s.text).join(' ').replace(/\s+/g, ' ').trim(),
+          ratingValue: review.score,
+        })),
+      ),
+      'ld-home-reviews',
+    ),
+  ],
+})
 </script>
 
 <template>
@@ -845,95 +885,71 @@ const reviews: Review[] = [
 
     <section id="faq" class="page__section page__section--alt">
       <h2 class="page__section-title">FAQ — часто задаваемые вопросы</h2>
-      
+
       <div class="page__faq">
-        <ClientOnly>
-          <el-collapse>
-          <!-- <el-collapse-item name="1">
-            <template #title>
-                Что такое Автоподбор62 и чем мы отличаемся от обычного осмотра автомобиля в автосервисе?
-            </template>
-              Автоподбор62 — это полный комплекс работ: от анализа бюджета клиента и ситуации на автомобильном рынке до поиска автомобиля, объемного комплекса проверок, его покупки, регистрации в ГИБДД и дальнейшего обслуживания нашими силами.<br><br>
-              Мы не просто осматриваем авто, а ищем лучший вариант на рынке, проверяем его историю, юридически и технически, сопровождаем сделку и берём ответственность за результат. В рамках подбора под ключ по РФ и другим странам так же регистрируем автомобиль в ГИБДД на имя нового владельца.
-          </el-collapse-item>
+        <details class="page__faq-item">
+          <summary class="page__faq-summary">Сколько времени занимает подбор автомобиля?</summary>
+          <div class="page__faq-body">
+            Стандартный срок подбора — от 2 до 60 дней. Если требуется оперативность, доступна услуга Экспресс-подбора — до 10 дней с предложением до 3 лучших вариантов на рынке.
+          </div>
+        </details>
 
-          <el-collapse-item name="2">
-            <template #title>
-                Какие автомобили вы подбираете?
-            </template>
-              Мы подбираем как новые, так и подержанные автомобили, которые соответствуют своему бюджету и состоянию:<br><br>
-              • без юридических проблем,<br>
-              • без серьёзных ДТП,<br>
-              • с небольшим пробегом и прозрачной историей,<br>
-              • без скрытых вложений.<br><br>
-              Если автомобиль не стоит своих денег — мы прямо об этом говорим.
-          </el-collapse-item> -->
+        <details class="page__faq-item">
+          <summary class="page__faq-summary">Что если я уже нашёл автомобиль сам?</summary>
+          <div class="page__faq-body">
+            В этом случае мы проведём разовую проверку автомобиля:<br><br>
+            <strong>1️⃣</strong> Общий осмотр автомобиля<br>
+            <strong>2️⃣</strong> Проверка документов, маркировочных обозначений и основных моментов его истории<br>
+            <strong>3️⃣</strong> Проверка силовой конструкции кузова, точек крепления навесных элементов<br>
+            <strong>4️⃣</strong> Проверка состояния, датировок выпуска и работоспособности системы освещения, оригинальность, работоспособность электроприводов и обогревов остекления кузова<br>
+            <strong>5️⃣</strong> Фиксация основных повреждений и недостатков на кузове автомобиля<br>
+            <strong>6️⃣</strong> Замер толщины ЛКП внешних элементов, силовой конструкции и проемов кузова<br>
+            <strong>7️⃣</strong> Проверка системы безопасности и общий осмотр салона автомобиля<br>
+            <strong>8️⃣</strong> Проверка шин, дисков, элементов тормозной системы<br>
+            <strong>9️⃣</strong> Общий проверка технической части: наличие следов проведения ремонтных работ, уровень и состояние технических жидкостей, выявление течей, посторонних звуков, визуальный осмотр элементов ходовой части, проведение пробной поездки и т.д.<br>
+            <strong>🔟</strong> Компьютерная диагностика преимущественно профильным оборудованием: проверка показаний пробега, чтение ошибок, анализ доступных рабочих параметров по отдельным системам<br><br>
+            По результатам проверки формируется полный отчет, включающий в себя не менее 150 фото- и видеофайлов и краткое заключение - комментарий эксперта.<br><br>
+            Такой комплекс позволит максимально снизить риск при покупке автомобиля.
+          </div>
+        </details>
 
-          <el-collapse-item name="3">
-            <template #title>
-                Сколько времени занимает подбор автомобиля?
-            </template>
-              Стандартный срок подбора — от 2 до 60 дней. Если требуется оперативность, доступна услуга Экспресс-подбора — до 10 дней с предложением до 3 лучших вариантов на рынке.
-          </el-collapse-item>
+        <details class="page__faq-item">
+          <summary class="page__faq-summary">Даёте ли вы какие-то гарантии?</summary>
+          <div class="page__faq-body">
+            Да.<br><br>
+            • гарантия юридической чистоты,<br>
+            • гарантия актуальности информации о состоянии авто,<br>
+            • гарантия выкупа подобранного автомобиля в течение 90 дней.
+          </div>
+        </details>
 
-          <el-collapse-item name="4">
-            <template #title>
-                Что если я уже нашёл автомобиль сам?
-            </template>
-              В этом случае мы проведём разовую проверку автомобиля:<br><br>
-              <strong>1️⃣</strong> Общий осмотр автомобиля<br>
-              <strong>2️⃣</strong> Проверка документов, маркировочных обозначений и основных моментов его истории<br>
-              <strong>3️⃣</strong> Проверка силовой конструкции кузова, точек крепления навесных элементов<br>
-              <strong>4️⃣</strong> Проверка состояния, датировок выпуска и работоспособности системы освещения, оригинальность, работоспособность электроприводов и обогревов остекления кузова<br>
-              <strong>5️⃣</strong> Фиксация основных повреждений и недостатков на кузове автомобиля<br>
-              <strong>6️⃣</strong> Замер толщины ЛКП внешних элементов, силовой конструкции и проемов кузова<br>
-              <strong>7️⃣</strong> Проверка системы безопасности и общий осмотр салона автомобиля<br>
-              <strong>8️⃣</strong> Проверка шин, дисков, элементов тормозной системы<br>
-              <strong>9️⃣</strong> Общий проверка технической части: наличие следов проведения ремонтных работ, уровень и состояние технических жидкостей, выявление течей, посторонних звуков, визуальный осмотр элементов ходовой части, проведение пробной поездки и т.д.<br>
-              <strong>🔟</strong> Компьютерная диагностика преимущественно профильным оборудованием: проверка показаний пробега, чтение ошибок, анализ доступных рабочих параметров по отдельным системам<br><br>
-              По результатам проверки формируется полный отчет, включающий в себя не менее 150 фото- и видеофайлов и краткое заключение - комментарий эксперта.<br><br>
-              Такой комплекс позволит максимально снизить риск при покупке автомобиля.
-          </el-collapse-item>
+        <details class="page__faq-item">
+          <summary class="page__faq-summary">Почему требуется предоплата?</summary>
+          <div class="page__faq-body">
+            Предоплата — это оплата нашей работы по поиску, аналитике и организации проверок автомобилей.<br><br>
+            Она гарантирует вовлечённость обеих сторон и компенсирует расходы в случае, если клиент решает прекратить подбор.
+          </div>
+        </details>
 
-          <el-collapse-item name="5">
-            <template #title>
-                Даёте ли вы какие-то гарантии?
-            </template>
-              Да.<br><br>
-              • гарантия юридической чистоты,<br>
-              • гарантия актуальности информации о состоянии авто,<br>
-              • гарантия выкупа подобранного автомобиля в течение 90 дней.
-          </el-collapse-item>
+        <details class="page__faq-item">
+          <summary class="page__faq-summary">Вы помогаете с регистрацией автомобиля в ГИБДД?</summary>
+          <div class="page__faq-body">
+            Да. Мы можем полностью взять регистрацию на себя:<br><br>
+            • подача документов,<br>
+            • осмотр,<br>
+            • получение номеров.<br><br>
+            Вы экономите время и получаете готовый результат.<br><br>
+            В рамках подбора под ключ по РФ и импорта автомобилей из других стран регистрация в ГИБДД входит в стоимость услуги.
+          </div>
+        </details>
 
-          <el-collapse-item name="6">
-            <template #title>
-                Почему требуется предоплата?
-            </template>
-              Предоплата — это оплата нашей работы по поиску, аналитике и организации проверок автомобилей.<br><br>
-              Она гарантирует вовлечённость обеих сторон и компенсирует расходы в случае, если клиент решает прекратить подбор.
-          </el-collapse-item>
-
-          <el-collapse-item name="7">
-            <template #title>
-                Вы помогаете с регистрацией автомобиля в ГИБДД?
-            </template>
-              Да. Мы можем полностью взять регистрацию на себя:<br><br>
-              • подача документов,<br>
-              • осмотр,<br>
-              • получение номеров.<br><br>
-              Вы экономите время и получаете готовый результат.<br><br>
-              В рамках подбора под ключ по РФ и импорта автомобилей из других стран регистрация в ГИБДД входит в стоимость услуги.
-          </el-collapse-item>
-
-          <el-collapse-item name="8">
-            <template #title>
-                Сколько стоят ваши услуги?
-            </template>
-              Стоимость зависит от ценовой категории автомобиля и выбранной услуги.<br><br>
-              Цены прозрачные и фиксируются заранее — без скрытых доплат. Точную стоимость мы всегда озвучиваем до начала работ.
-          </el-collapse-item>
-        </el-collapse>
-      </ClientOnly>
+        <details class="page__faq-item">
+          <summary class="page__faq-summary">Сколько стоят ваши услуги?</summary>
+          <div class="page__faq-body">
+            Стоимость зависит от ценовой категории автомобиля и выбранной услуги.<br><br>
+            Цены прозрачные и фиксируются заранее — без скрытых доплат. Точную стоимость мы всегда озвучиваем до начала работ.
+          </div>
+        </details>
       </div>
     </section>
 
@@ -3114,58 +3130,83 @@ const reviews: Review[] = [
     max-width: 900px;
     margin: 0 auto;
     text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
 
-    :deep(.el-collapse) {
-      border: none;
+  &__faq-item {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.25s ease;
+
+    &:hover {
+      box-shadow: var(--shadow-md);
     }
 
-    :deep(.el-collapse-item) {
-      margin-bottom: 16px;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius);
-      overflow: hidden;
+    &[open] .page__faq-summary {
       background: var(--color-surface);
-      box-shadow: var(--shadow-sm);
-      transition: box-shadow 0.3s ease;
+      border-bottom: 2px solid var(--color-accent);
 
-      &:hover {
-        box-shadow: var(--shadow-md);
+      &::after {
+        transform: rotate(-135deg);
       }
     }
+  }
 
-    :deep(.el-collapse-item__header) {
-      padding: 22px 28px;
-      background: var(--color-bg-alt);
-      border: none;
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--color-dark);
-      transition: background 0.2s ease;
+  &__faq-summary {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 28px;
+    background: var(--color-bg-alt);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--color-dark);
+    cursor: pointer;
+    list-style: none;
+    transition: background 0.2s ease;
 
-      &:hover {
-        background: var(--color-accent-bg);
-      }
-
-      &.is-active {
-        background: var(--color-surface);
-        border-bottom: 2px solid var(--color-accent);
-      }
+    &::-webkit-details-marker {
+      display: none;
     }
 
-    :deep(.el-collapse-item__wrap) {
-      border: none;
+    &:hover {
+      background: var(--color-accent-bg);
     }
 
-    :deep(.el-collapse-item__content) {
-      padding: 28px;
-      color: var(--color-text);
-      font-size: 16px;
-      line-height: 1.75;
+    &::after {
+      content: '';
+      flex-shrink: 0;
+      width: 9px;
+      height: 9px;
+      border-right: 2px solid var(--color-accent);
+      border-bottom: 2px solid var(--color-accent);
+      transform: rotate(45deg);
+      transition: transform 0.2s ease;
     }
 
-    :deep(.el-collapse-item__arrow) {
-      color: var(--color-accent) !important;
-      font-size: 18px;
+    @media (max-width: 560px) {
+      padding: 18px 20px;
+      font-size: 15px;
+    }
+  }
+
+  &__faq-body {
+    padding: 24px 28px;
+    color: var(--color-text);
+    font-size: 16px;
+    line-height: 1.75;
+
+    @media (max-width: 560px) {
+      padding: 18px 20px;
+      font-size: 15px;
     }
   }
 
@@ -3436,12 +3477,6 @@ const reviews: Review[] = [
   &__contact-telegram-icon {
     flex-shrink: 0;
   }
-}
-
-::v-deep {
-  .el-collapse-item__title {
-  line-height: 1.4;
-}
 }
 </style>
 
