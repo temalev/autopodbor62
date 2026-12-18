@@ -233,6 +233,7 @@ const steps = [
             <p v-if="leadStatus === 'sent'" class="vykup-page__form-hint">Заявка отправлена. Перезвоним в ближайшее время.</p>
             <p v-else-if="leadStatus === 'error'" class="vykup-page__form-hint vykup-page__form-hint--error">Не удалось отправить заявку. {{ leadError }}</p>
           </form>
+          <QuickContacts />
         </div>
       </div>
     </section>

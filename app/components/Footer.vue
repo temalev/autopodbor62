@@ -89,7 +89,7 @@
 
     <div class="footer__bottom">
       <div class="footer__bottom-inner">
-        <p class="footer__copy">&copy; 2025 Автоподбор 62. Все права защищены.</p>
+        <p class="footer__copy">&copy; 2026 Автоподбор 62. Все права защищены.</p>
         <NuxtLink to="/privacy-policy" class="footer__avito">
           Политика конфиденциальности
         </NuxtLink>

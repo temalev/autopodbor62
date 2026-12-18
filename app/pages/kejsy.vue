@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { CASES } from '../utils/cases'
+import { sendLead } from '../utils/lead'
 import {
   SITE_URL,
   breadcrumbJsonLd,
@@ -55,6 +56,60 @@ useHead({
     ),
   ],
 })
+
+const phoneRaw = ref('')
+const leadStatus = ref<'idle' | 'sending' | 'sent' | 'error'>('idle')
+const leadError = ref('')
+
+function phoneDisplay(raw: string): string {
+  if (!raw) return ''
+  let r = '+7'
+  if (raw.length > 0) r += ' (' + raw.slice(0, 3)
+  if (raw.length > 3) r += ') ' + raw.slice(3, 6)
+  if (raw.length > 6) r += '-' + raw.slice(6, 8)
+  if (raw.length > 8) r += '-' + raw.slice(8, 10)
+  return r
+}
+
+function handlePhoneInput(e: Event) {
+  const input = e.target as HTMLInputElement
+  let digits = input.value.replace(/\D/g, '')
+  if (digits.startsWith('7') || digits.startsWith('8')) digits = digits.slice(1)
+  phoneRaw.value = digits.slice(0, 10)
+  input.value = phoneDisplay(phoneRaw.value)
+}
+
+function handlePhoneKeydown(e: KeyboardEvent) {
+  if (e.key === 'Backspace') {
+    e.preventDefault()
+    phoneRaw.value = phoneRaw.value.slice(0, -1)
+    const input = e.target as HTMLInputElement
+    input.value = phoneDisplay(phoneRaw.value)
+  }
+}
+
+async function submitLead(e: Event) {
+  const form = e.target as HTMLFormElement | null
+  if (!form) return
+
+  leadStatus.value = 'sending'
+  leadError.value = ''
+
+  const fd = new FormData(form)
+  const name = String(fd.get('name') || '').trim()
+  const phone = String(fd.get('phone') || '').trim()
+
+  const res = await sendLead({ name, phone, source: 'kejsy' })
+  if (res.ok) {
+    leadStatus.value = 'sent'
+    form.reset()
+    phoneRaw.value = ''
+    return
+  }
+
+  leadStatus.value = 'error'
+  leadError.value = 'error' in res ? res.error : 'Ошибка отправки'
+}
 </script>
 
 <template>
@@ -76,6 +131,27 @@ useHead({
     </div>
 
     <CaseCards :items="CASES" />
+
+    <section class="kejsy-page__section">
+      <div class="kejsy-page__container">
+        <div class="kejsy-page__cta">
+          <h2 class="kejsy-page__h2">Подберём автомобиль под ваш бюджет</h2>
+          <p class="kejsy-page__cta-text">Оставьте номер — обсудим задачу, сроки и реальные варианты на рынке РФ или под заказ из Кореи, Китая и Японии.</p>
+          <form class="kejsy-page__form" @submit.prevent="submitLead">
+            <div class="kejsy-page__form-fields">
+              <input type="text" class="kejsy-page__form-input" name="name" placeholder="Ваше имя" autocomplete="name" required minlength="2" />
+              <input type="tel" class="kejsy-page__form-input" name="phone" placeholder="+7 (___) ___-__-__" autocomplete="tel" required pattern="\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}" title="Введите телефон полностью: +7 (999) 999-99-99" @input="handlePhoneInput" @keydown="handlePhoneKeydown" />
+            </div>
+            <button type="submit" class="kejsy-page__form-btn" :disabled="leadStatus === 'sending'">
+              {{ leadStatus === 'sending' ? 'Отправляем…' : 'Оставить заявку на подбор' }}
+            </button>
+            <p v-if="leadStatus === 'sent'" class="kejsy-page__form-hint">Заявка отправлена. Перезвоним в ближайшее время.</p>
+            <p v-else-if="leadStatus === 'error'" class="kejsy-page__form-hint kejsy-page__form-hint--error">Не удалось отправить заявку. {{ leadError }}</p>
+          </form>
+          <QuickContacts />
+        </div>
+      </div>
+    </section>
 
     <RelatedServices :items="relatedServices" heading="Хотите так же?" subheading="Расскажите о бюджете и задаче — подберём под вас" />
   </div>
@@ -167,5 +243,115 @@ useHead({
   color: rgba(255, 255, 255, 0.85);
   line-height: 1.55;
   margin: 0;
+}
+
+.kejsy-page__section {
+  padding: 56px 24px 72px;
+
+  @media (max-width: 720px) {
+    padding: 40px 20px 56px;
+  }
+}
+
+.kejsy-page__container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.kejsy-page__cta {
+  padding: 36px;
+  background: var(--color-bg-alt);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+
+  @media (max-width: 560px) {
+    padding: 24px 20px;
+  }
+}
+
+.kejsy-page__h2 {
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 800;
+  color: var(--color-dark);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 0 0 10px;
+}
+
+.kejsy-page__cta-text {
+  font-size: 16px;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+  margin: 0 0 24px;
+}
+
+.kejsy-page__form-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kejsy-page__form-input {
+  width: 100%;
+  padding: 14px 18px;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--color-dark);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-soft);
+  }
+}
+
+.kejsy-page__form-btn {
+  width: 100%;
+  padding: 16px 24px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  color: #fff;
+  background: var(--color-accent);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 4px 16px rgba(249, 115, 22, 0.35);
+
+  &:hover {
+    background: var(--color-accent-hover);
+    box-shadow: 0 6px 24px rgba(249, 115, 22, 0.45);
+    transform: translateY(-2px);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.72;
+    transform: none;
+  }
+}
+
+.kejsy-page__form-hint {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: rgba(17, 17, 17, 0.8);
+}
+
+.kejsy-page__form-hint--error {
+  color: #b42318;
 }
 </style>

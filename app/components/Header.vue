@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { ElDrawer } from 'element-plus'
+import {
+  SITE_PHONE_DISPLAY,
+  SITE_PHONE_HREF,
+  SITE_TELEGRAM_HANDLE,
+  SITE_TELEGRAM_URL,
+} from '../utils/site'
 
 const { app: { baseURL } } = useRuntimeConfig()
 const base = baseURL.endsWith('/') ? baseURL.slice(0, -1) : baseURL
@@ -157,16 +163,56 @@ const services = [
         <NuxtLink to="/dkp" class="header__link">ДКП онлайн</NuxtLink>
       </nav>
 
-      <!-- Бургер-кнопка для мобильной версии -->
-      <button
-        class="header__burger"
-        @click="toggleDrawer"
-        aria-label="Открыть меню"
-      >
-        <span class="header__burger-line"></span>
-        <span class="header__burger-line"></span>
-        <span class="header__burger-line"></span>
-      </button>
+      <!-- Контакты в шапке (десктоп) -->
+      <div class="header__actions">
+        <a :href="SITE_PHONE_HREF" class="header__phone" aria-label="Позвонить в Автоподбор 62">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.5 11.5 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.5 11.5 0 0 0 .57 3.6 1 1 0 0 1-.25 1.02l-2.2 2.17z" />
+          </svg>
+          <span>{{ SITE_PHONE_DISPLAY }}</span>
+        </a>
+        <a
+          :href="SITE_TELEGRAM_URL"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="header__tg"
+          aria-label="Написать в Telegram"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+          </svg>
+          <span class="header__tg-label">Telegram</span>
+        </a>
+      </div>
+
+      <!-- Контакты и бургер-кнопка для мобильной версии -->
+      <div class="header__mobile-controls">
+        <a :href="SITE_PHONE_HREF" class="header__mobile-icon-btn" aria-label="Позвонить в Автоподбор 62">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.5 11.5 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.5 11.5 0 0 0 .57 3.6 1 1 0 0 1-.25 1.02l-2.2 2.17z" />
+          </svg>
+        </a>
+        <a
+          :href="SITE_TELEGRAM_URL"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="header__mobile-icon-btn header__mobile-icon-btn--tg"
+          aria-label="Написать в Telegram"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+          </svg>
+        </a>
+        <button
+          class="header__burger"
+          @click="toggleDrawer"
+          aria-label="Открыть меню"
+        >
+          <span class="header__burger-line"></span>
+          <span class="header__burger-line"></span>
+          <span class="header__burger-line"></span>
+        </button>
+      </div>
     </div>
 
     <!-- Выдвижное меню -->
@@ -225,6 +271,27 @@ const services = [
             ДКП онлайн
           </NuxtLink>
         </nav>
+
+        <div class="header__drawer-contacts">
+          <a :href="SITE_PHONE_HREF" class="header__drawer-phone" @click="closeDrawer">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.5 11.5 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.5 11.5 0 0 0 .57 3.6 1 1 0 0 1-.25 1.02l-2.2 2.17z" />
+            </svg>
+            <span>{{ SITE_PHONE_DISPLAY }}</span>
+          </a>
+          <a
+            :href="SITE_TELEGRAM_URL"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="header__drawer-tg"
+            @click="closeDrawer"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+            </svg>
+            <span>Написать в Telegram ({{ SITE_TELEGRAM_HANDLE }})</span>
+          </a>
+        </div>
       </ElDrawer>
     </ClientOnly>
   </header>
@@ -264,9 +331,14 @@ const services = [
   align-items: center;
   height: 62px;
   padding: 0 24px;
-  gap: 40px;
+  gap: 28px;
 
-  @media (max-width: 768px) {
+  @media (max-width: 1120px) {
+    gap: 16px;
+    padding: 0 18px;
+  }
+
+  @media (max-width: 860px) {
     height: 64px;
     padding: 0 20px;
   }
@@ -303,18 +375,26 @@ const services = [
   width: auto;
   display: block;
 
-  @media (max-width: 768px) {
+  @media (max-width: 860px) {
     height: 40px;
   }
 }
 
 .header__nav {
   display: flex;
-  gap: 32px;
+  gap: 28px;
   align-items: center;
 
+  @media (max-width: 1120px) {
+    gap: 18px;
+  }
+
+  @media (max-width: 960px) {
+    gap: 14px;
+  }
+
   &--desktop {
-    @media (max-width: 768px) {
+    @media (max-width: 860px) {
       display: none;
     }
   }
@@ -334,7 +414,16 @@ const services = [
   font-weight: 500;
   letter-spacing: 0.02em;
   padding: 8px 0;
+  white-space: nowrap;
   transition: color 0.2s ease;
+
+  @media (max-width: 1120px) {
+    font-size: 15px;
+  }
+
+  @media (max-width: 960px) {
+    font-size: 14px;
+  }
 
   &:hover {
     color: #fff;
@@ -636,24 +725,196 @@ const services = [
   opacity: 0;
 }
 
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+
+  @media (max-width: 1120px) {
+    gap: 10px;
+  }
+
+  @media (max-width: 860px) {
+    display: none;
+  }
+}
+
+.header__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+
+  svg {
+    color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 1120px) {
+    font-size: 14px;
+  }
+
+  @media (max-width: 960px) {
+    font-size: 13.5px;
+  }
+}
+
+.header__tg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 10px;
+  background: rgba(249, 115, 22, 0.16);
+  border: 1px solid rgba(249, 115, 22, 0.45);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+
+  svg {
+    color: var(--color-accent);
+    flex-shrink: 0;
+    transition: color 0.2s ease;
+  }
+
+  &:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    transform: translateY(-1px);
+
+    svg {
+      color: #fff;
+    }
+  }
+
+  @media (max-width: 960px) {
+    width: 36px;
+    padding: 0;
+  }
+}
+
+.header__tg-label {
+  @media (max-width: 960px) {
+    display: none;
+  }
+}
+
+.header__mobile-controls {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+
+  @media (max-width: 860px) {
+    display: flex;
+  }
+}
+
+.header__mobile-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease;
+
+  &--tg {
+    background: rgba(249, 115, 22, 0.16);
+    border-color: rgba(249, 115, 22, 0.45);
+    color: var(--color-accent);
+  }
+
+  &:hover,
+  &:active {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #fff;
+  }
+}
+
 .header__burger {
   display: none;
   flex-direction: column;
   justify-content: space-around;
   width: 28px;
   height: 28px;
+  margin-left: 4px;
   background: transparent;
   border: none;
   cursor: pointer;
   padding: 0;
 
-  @media (max-width: 768px) {
+  @media (max-width: 860px) {
     display: flex;
   }
 
   &:focus {
     outline: none;
   }
+}
+
+.header__drawer-contacts {
+  margin: 8px 20px 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e8e6e3;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.header__drawer-phone,
+.header__drawer-tg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+.header__drawer-phone {
+  background: #f5f5f5;
+  border: 1px solid #e0e0e0;
+  color: #1a1d23;
+
+  svg {
+    color: #f97316;
+  }
+}
+
+.header__drawer-tg {
+  background: #f97316;
+  border: 1px solid #f97316;
+  color: #fff;
 }
 
 .header__burger-line {

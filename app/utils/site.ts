@@ -16,3 +16,9 @@ export const SITE_ADDRESS = 'Рязань, ул. Грибоедова, 8Б'
 
 /** Режим работы */
 export const SITE_HOURS = 'Пн–Вс, 10:00–19:00'
+
+/** Ссылка на Telegram */
+export const SITE_TELEGRAM_URL = 'https://t.me/Autopodbor62'
+
+/** Ник в Telegram для отображения */
+export const SITE_TELEGRAM_HANDLE = '@Autopodbor62'

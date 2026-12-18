@@ -461,7 +461,7 @@ const reviews: Review[] = [
           <div class="page__content">
             <h1 class="page__title">
               Автоподбор 62 в&nbsp;Рязани — покупка
-              и&nbsp;продажа&nbsp;автомобиля без&nbsp;риска
+              и&nbsp;продажа автомобиля без&nbsp;риска
               и&nbsp;потери времени
             </h1>
             <p class="page__text">
@@ -976,6 +976,7 @@ const reviews: Review[] = [
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
               Без спама. Не передаём данные третьим лицам.
             </p>
+            <QuickContacts theme="dark" />
           </form>
         </div>
       </div>
@@ -1111,6 +1112,19 @@ const reviews: Review[] = [
         padding-left: 0;
       }
     }
+
+    @media (max-width: 480px) {
+      min-width: 0;
+      padding: 0 12px;
+
+      &:first-child {
+        padding-left: 0;
+      }
+
+      &:last-child {
+        padding-right: 0;
+      }
+    }
   }
 
   &__hero-stat-num {
@@ -1123,6 +1137,10 @@ const reviews: Review[] = [
 
     @media (max-width: 960px) {
       font-size: 28px;
+    }
+
+    @media (max-width: 480px) {
+      font-size: 26px;
     }
   }
 
