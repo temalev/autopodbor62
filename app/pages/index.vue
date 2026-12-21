@@ -244,7 +244,7 @@ const services = [
   {
     icon: 'manage_search',
     title: 'Автоподбор под ключ',
-    description: 'Полный цикл: от анализа рынка и поиска вариантов до проверки и оформления сделки. Вы получаете честный автомобиль по реальной цене без лишних усилий.',
+    description: 'Ищем машины с пробегом по России, проверяем их на месте и торгуемся с продавцом. В Рязани помогаем оформить покупку и поставить автомобиль на учёт.',
     features: [
       { icon: 'travel_explore', text: 'Поиск по открытым интернет-ресурсам, закрытым чатам и партнёрским каналам' },
       { icon: 'shield', text: 'Максимальное снижение рисков появления технических и юридических проблем' },
@@ -569,7 +569,7 @@ useHead({
             <h3 class="page__svc-panel-title">{{ activeService.title }}</h3>
             <p class="page__svc-panel-desc">{{ activeService.description }}</p>
             <NuxtLink :to="activeService.link" class="page__svc-panel-btn">
-              Подробнее об услуге
+              {{ activeService.link === '/podbor' ? 'Автоподбор в Рязани' : 'Подробнее об услуге' }}
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </NuxtLink>
           </div>
@@ -623,7 +623,7 @@ useHead({
           </div>
         </div>
         <NuxtLink to="/import/" class="page__korea-btn">
-          Подробнее про импорт
+          Сколько стоит привезти авто в Рязань
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </NuxtLink>
       </div>

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { casesBySlug } from '../utils/cases'
 import { sendLead } from '../utils/lead'
+import { SITE_ADDRESS } from '../utils/site'
 import {
   SITE_URL,
   breadcrumbJsonLd,
+  faqPageJsonLd,
   jsonLdScript,
   serviceJsonLd,
 } from '../utils/schema'
@@ -32,10 +34,29 @@ const { app: { baseURL } } = useRuntimeConfig()
 const base = baseURL.endsWith('/') ? baseURL.slice(0, -1) : baseURL
 
 const PAGE_URL = `${SITE_URL}/podbor/`
-const PAGE_TITLE = 'Подбор автомобиля под ключ в Рязани — Автоподбор 62'
+const PAGE_TITLE = 'Автоподбор в Рязани под ключ — сроки и примеры с ценами'
 const PAGE_DESCRIPTION =
-  'Автоподбор под ключ в Рязани: поиск по рынку, три этапа проверки, сопровождение сделки и регистрация в ГИБДД. Гарантия чистоты и выкупа 90 дней.'
+  'Подбор авто с пробегом по России за 2–60 дней. Проверим историю и состояние, поторгуемся и поставим машину на учёт в Рязани. Цену согласуем до начала поиска.'
 const PAGE_OG_IMAGE = `${SITE_URL}/images/services/1.webp`
+
+const questions = [
+  {
+    question: 'Сколько стоит автоподбор в Рязани?',
+    answer: 'Стоимость услуги зависит от ценовой категории автомобиля. Назовите бюджет, подходящие модели и желаемый год выпуска. Мы оценим варианты на рынке и зафиксируем стоимость подбора до начала поиска.',
+  },
+  {
+    question: 'Как быстро можно найти машину?',
+    answer: 'Обычный подбор занимает от 2 до 60 дней. При экспресс-подборе предложим до трёх вариантов за срок до 10 дней. Срок зависит от бюджета и требований к состоянию и комплектации.',
+  },
+  {
+    question: 'За что я вношу предоплату?',
+    answer: 'Предоплата покрывает анализ рынка, поиск вариантов и организацию осмотров. Если вы решите остановить поиск, она компенсирует расходы на уже выполненную работу.',
+  },
+  {
+    question: 'Какие гарантии вы даёте?',
+    answer: 'Гарантируем актуальность сведений о состоянии и юридической чистоте автомобиля на момент проверки и сделки. В течение 90 дней действует гарантия выкупа на сумму до 100% цены покупки. Уточните условия выкупа до заключения договора.',
+  },
+]
 
 useHead({
   title: PAGE_TITLE,
@@ -52,14 +73,15 @@ useHead({
   script: [
     jsonLdScript(
       serviceJsonLd({
-        name: 'Подбор автомобиля под ключ',
+        name: 'Автоподбор в Рязани под ключ',
         description: PAGE_DESCRIPTION,
         url: PAGE_URL,
-        serviceType: 'Автоподбор автомобиля под ключ',
+        serviceType: 'Подбор автомобиля с пробегом',
         image: PAGE_OG_IMAGE,
       }),
       'ld-podbor-service',
     ),
+    jsonLdScript(faqPageJsonLd(questions), 'ld-podbor-faq'),
     jsonLdScript(
       breadcrumbJsonLd([
         { name: 'Главная', url: `${SITE_URL}/` },
@@ -125,21 +147,11 @@ async function submitLead(e: Event) {
 }
 
 const includes = [
-  { title: 'Анализ бюджета и постановка задачи', text: 'Ваши пожелания и доступный бюджет — наша аналитика рынка' },
-  { title: 'Поиск по всем доступным каналам', text: 'Интернет-ресурсы, предложения от дилеров, закрытые чаты профессиональных продавцов и рекомендации от коллег из других регионов.' },
-  { title: 'Предварительная проверка', text: 'Все доступные онлайн отчеты, дилерская и страховая история, проверка продавца, сбор первичной информации по текущему состоянию автомобиля.' },
-  { title: 'Физическая проверка автомобиля', text: 'Полноценная инспекция состояния ТС в объеме разовой проверки + исследование проблемных позиций по каждой марке и модели' },
-  { title: 'Сопровождение сделки купли-продажи', text: 'Повторная юридическая проверка, оформление договора купли-продажи, контроль передачи денежных средств.' },
-  { title: 'Регистрация а/м в ГИБДД', text: 'Подготовка маркировочных обозначений и необходимых документов, при необходимости, прохождение технического осмотра с получением диагностической карты, подача и получение документов в ГИБДД от имени нового собственника, получение гос. номеров.' },
-  { title: 'Выдача полностью готового автомобиля клиенту', text: 'Передача клиенту полностью готового автомобиля.' },
-]
-
-const steps = [
-  { num: '01', title: 'Заявка и согласование', text: 'Обсуждаем бюджет, пожелания к автомобилю и сроки. Фиксируем критерии: марка, модель, год, пробег, важные опции.' },
-  { num: '02', title: 'Поиск и отбор вариантов', text: 'Ищем по всем доступным каналам, проверяем историю и объявления. Отбираем варианты, которые соответствуют вашим условиям.' },
-  { num: '03', title: 'Проверки', text: 'Юридическая чистота, техосмотр, кузов, диагностика. Формируем отчёт. Рекомендуем к покупке или честно отказываем.' },
-  { num: '04', title: 'Сделка', text: 'Ведём переговоры, сопровождаем оформление. Вы получаете автомобиль с чистыми документами и ясной историей.' },
-  { num: '05', title: 'Регистрация', text: 'Оформляем постановку на учёт в ГИБДД. Вы забираете авто уже с номерами — без очередей и лишних поездок.' },
+  { title: 'Согласуем бюджет и критерии', text: 'Уточним, где вы ездите, какой пробег допустим и какие опции обязательны. Сравним цены на подходящие модели в Рязани и других регионах.' },
+  { title: 'Отберём объявления и поговорим с продавцами', text: 'Ищем у владельцев и дилеров, в закрытых чатах и через коллег в других городах. До выезда проверяем VIN, записи о ДТП, ремонтах и пробеге, залоги и ограничения.' },
+  { title: 'Осмотрим машину и подготовим отчёт', text: 'Проверяем кузов толщиномером, осматриваем двигатель и ходовую, проводим компьютерную диагностику. Покажем найденные дефекты и объясним, стоит ли покупать автомобиль.' },
+  { title: 'Поторгуемся и сопроводим сделку', text: 'Обсудим с продавцом цену с учётом состояния машины. Перед оплатой повторно проверим документы, подготовим договор купли-продажи и проконтролируем передачу денег.' },
+  { title: 'Поставим автомобиль на учёт в Рязани', text: 'Подготовим документы, при необходимости организуем техосмотр и получим номера. Регистрация в ГИБДД входит в услугу подбора под ключ.' },
 ]
 </script>
 
@@ -155,17 +167,18 @@ const steps = [
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
           На главную
         </NuxtLink>
-        <p class="podbor-page__label">Автоподбор под ключ</p>
-        <h1 class="podbor-page__title">Подбор автомобиля под ключ в Рязани</h1>
-        <p class="podbor-page__lead">От анализа бюджета и поиска по рынку до проверок, сделки и регистрации в ГИБДД — берём на себя весь цикл. Вы получаете автомобиль, который реально стоит своих денег.</p>
+        <p class="podbor-page__label">Автоподбор 62 · С 2014 года</p>
+        <h1 class="podbor-page__title">Автоподбор в Рязани под ключ</h1>
+        <p class="podbor-page__lead">Найдём автомобиль с пробегом по России, проверим его перед покупкой и поставим на учёт в Рязани. Поиск занимает от 2 до 60 дней. Стоимость подбора согласуем заранее.</p>
+        <ServiceHeroActions action="Узнать стоимость подбора" details-href="#primery" details-label="Примеры покупок с ценами" />
       </div>
     </div>
 
     <section class="podbor-page__section">
       <div class="podbor-page__container">
         <h2 class="podbor-page__h2">Что входит в подбор под ключ</h2>
-        <p class="podbor-page__intro">Будьте уверены, мы найдем для вас лучший автомобиль в своем ценовом сегменте.</p>
-        <ul class="podbor-page__includes">
+        <p class="podbor-page__intro">Если вы уже выбрали объявление, можно заказать <NuxtLink to="/proverka">разовую проверку авто перед покупкой</NuxtLink>. При подборе под ключ мы сами ищем машины и сравниваем их с учётом вашего бюджета.</p>
+        <ol class="podbor-page__includes">
           <li v-for="(item, i) in includes" :key="i" class="podbor-page__include">
             <span class="podbor-page__include-num" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
             <div class="podbor-page__include-body">
@@ -173,23 +186,21 @@ const steps = [
               <p class="podbor-page__include-text">{{ item.text }}</p>
             </div>
           </li>
-        </ul>
+        </ol>
       </div>
     </section>
 
     <section class="podbor-page__section">
       <div class="podbor-page__container">
-        <h2 class="podbor-page__h2">Что вы получаете и какие гарантии</h2>
-        <div class="podbor-page__result">
-          <p>Ваш автомобиль будет проверен нашими специалистами на столько, на сколько это возможно в отведенных для этого условиях и временных рамках.</p>
-        </div>
-        <ul class="podbor-page__guarantees">
-          <li><strong>Гарантия актуальности информации</strong> о состоянии вашего автомобиля в целом и его юридической чистоте на момент проверки и заключения сделки купли-продажи.</li>
-          <li><strong>Гарантия выкупа</strong> подобранного автомобиля в течение 90 дней. (до 100% от стоимости покупки)</li>
-        </ul>
-        <p class="podbor-page__terms">Срок подбора — от 2 до 60 дней. Доступен экспресс-подбор до 10 дней с предложением до 3 лучших вариантов. Стоимость зависит от ценовой категории автомобиля и фиксируется до начала работ — без скрытых доплат.</p>
-        <div class="podbor-page__cta">
-          <p class="podbor-page__cta-text">Обсудим бюджет и подберём оптимальный вариант</p>
+        <h2 class="podbor-page__h2">Стоимость подбора, сроки и гарантии</h2>
+        <details v-for="item in questions" :key="item.question" class="podbor-page__question">
+          <summary>{{ item.question }}</summary>
+          <p>{{ item.answer }}</p>
+        </details>
+        <p class="podbor-page__terms">Рассматриваете покупку за границей? Узнайте, <NuxtLink to="/import">сколько стоит привезти авто в Рязань из Кореи, Китая или Японии</NuxtLink>.</p>
+        <div id="zayavka" class="podbor-page__cta">
+          <h2 class="podbor-page__cta-text">Сколько будет стоить подбор вашего авто?</h2>
+          <p class="podbor-page__office">Перезвоним, обсудим модель, год и пробег. Наш офис — {{ SITE_ADDRESS }}.</p>
           <form class="podbor-page__form" @submit.prevent="submitLead">
             <div class="podbor-page__form-fields">
               <input type="text" class="podbor-page__form-input" name="name" placeholder="Ваше имя" autocomplete="name" required minlength="2" />
@@ -207,9 +218,10 @@ const steps = [
     </section>
 
     <CaseCards
+      id="primery"
       :items="podborCases"
-      heading="Последние подборы"
-      subheading="Задача клиента, найденная машина, срок поиска и цена покупки"
+      heading="Какие автомобили мы подобрали для клиентов"
+      subheading="В каждом примере указаны срок поиска и цена самой машины. Стоимость услуги рассчитывается отдельно."
       all-link
     />
 
@@ -397,102 +409,47 @@ const steps = [
   margin: 0;
 }
 
-.podbor-page__steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
+.podbor-page__question {
+  border-bottom: 1px solid var(--color-border);
 
-.podbor-page__step {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 24px;
-  padding: 28px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  summary {
+    padding: 18px 0;
+    color: var(--color-dark);
+    font-size: 17px;
+    font-weight: 650;
+    cursor: pointer;
 
-  &:last-child {
-    border-bottom: none;
+    &::marker { color: var(--color-accent-dark); }
   }
 
-  @media (max-width: 560px) {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    padding: 20px 0;
-  }
+  p { margin: 0 0 20px; }
 }
 
-.podbor-page__step-num {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-accent);
-  letter-spacing: 0.05em;
+.podbor-page__intro a,
+.podbor-page__terms a {
+  color: var(--color-accent-dark);
+  text-underline-offset: 3px;
 }
 
-.podbor-page__step-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: #fff;
-  margin: 0 0 8px;
-  line-height: 1.3;
+#primery,
+.podbor-page__cta {
+  scroll-margin-top: 100px;
 }
 
-.podbor-page__step-text {
-  font-size: 15px;
-  color: rgba(255, 255, 255, 0.75);
-  line-height: 1.65;
-  margin: 0;
-}
-
-.podbor-page__result {
-  font-size: 17px;
-  line-height: 1.7;
-  color: var(--color-text);
-  margin-bottom: 24px;
-
-  p {
-    margin: 0;
-  }
-}
-
-.podbor-page__guarantees {
-  list-style: none;
-  margin: 0 0 24px;
-  padding: 0;
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--color-text);
-
-  li {
-    position: relative;
-    padding-left: 24px;
-    margin-bottom: 10px;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-
-    &::before {
-      content: '✓';
-      position: absolute;
-      left: 0;
-      color: var(--color-accent);
-      font-weight: 700;
-    }
-  }
+.podbor-page__office {
+  color: var(--color-text-muted);
+  margin: 0 0 20px;
 }
 
 .podbor-page__terms {
   font-size: 15px;
   color: var(--color-text-muted);
   line-height: 1.65;
-  margin: 0 0 48px;
+  margin: 24px 0 40px;
 }
 
 .podbor-page__cta {
-  padding: 36px;
+  padding: clamp(16px, 5vw, 36px);
   background: var(--color-bg-alt);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
@@ -502,7 +459,7 @@ const steps = [
   font-size: 18px;
   font-weight: 600;
   color: var(--color-dark);
-  margin: 0 0 24px;
+  margin: 0 0 8px;
 }
 
 .podbor-page__form-fields {
