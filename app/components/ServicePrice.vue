@@ -10,6 +10,8 @@
 interface Props {
   /** Сумма в рублях */
   price: number
+  /** Показывать префикс «от » перед ценой, если сумма — нижняя граница */
+  from?: boolean
   /** За что берётся сумма — короткая подпись над цифрой */
   caption: string
   badge?: string
@@ -32,7 +34,7 @@ const priceLabel = computed(() => props.price.toLocaleString('ru-RU'))
     <div class="service-price__head">
       <div>
         <p class="service-price__caption">{{ caption }}</p>
-        <p class="service-price__value">{{ priceLabel }}&nbsp;₽</p>
+        <p class="service-price__value"><template v-if="from">от&nbsp;</template>{{ priceLabel }}&nbsp;₽</p>
       </div>
       <span v-if="badge" class="service-price__badge">{{ badge }}</span>
     </div>
